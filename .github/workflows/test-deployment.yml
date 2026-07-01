@@ -1,0 +1,28 @@
+name: Test Multi-Tenant script
+
+#when should this pipeline run
+
+on:
+  push:
+    branches:
+      -main
+
+
+jobs:
+  test-script:
+  # What OS should the cloud VM use:
+  runs-on: upuntu-latest
+  steps:
+    #Step 1: download the code from your repository into the Ubuntu Vm
+    name: checkout Code
+    uses: actions/checkout@v4
+
+    #Step 2: Ensurethe script has execute permission on the new VM
+    name: Make Script Executable
+    run: chomd +x deploy.sh
+
+    #Step 3: Run the script, injecting a secre environment variable sagely
+    name: Execute Deployment
+    env:
+      DB_SECRET: "github_automated_secret_999"
+    run: ./deploy.sh school_demo_tenant Staging
